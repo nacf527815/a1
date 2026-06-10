@@ -42,3 +42,11 @@ next-env.d.ts
 
 # 개발 서버 로그
 dev-server.log
+
+/app/generated/prisma
+
+# Prisma / DB / 환경변수
+.env
+dev.db
+dev.db-journal
+/app/generated/prisma

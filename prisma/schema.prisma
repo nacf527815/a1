@@ -1,0 +1,77 @@
+// 군산원예농협 쇼핑몰 데이터베이스 설계
+// 학습/참고: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// 회원 (고객 + 관리자)
+model User {
+  id        Int        @id @default(autoincrement())
+  email     String     @unique
+  password  String
+  name      String
+  role      String     @default("USER") // USER(고객) | ADMIN(관리자)
+  createdAt DateTime   @default(now())
+  cartItems CartItem[]
+  orders    Order[]
+}
+
+// 상품 (농산물 / 가공식품)
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  category    String // 농산물 | 가공식품
+  price       Int // 판매가(원)
+  unit        String      @default("") // 단위 (예: 5kg, 1박스, 500ml)
+  description String      @default("")
+  emoji       String      @default("🛒") // 임시 대표 이미지(이모지)
+  image       String? // 실제 상품 사진 경로 (나중에 교체)
+  stock       Int         @default(100)
+  createdAt   DateTime    @default(now())
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+}
+
+// 장바구니 항목
+model CartItem {
+  id        Int     @id @default(autoincrement())
+  userId    Int
+  productId Int
+  quantity  Int     @default(1)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+// 주문
+model Order {
+  id        Int         @id @default(autoincrement())
+  userId    Int
+  status    String      @default("PENDING") // PENDING | PAID | CANCELLED
+  total     Int
+  recipient String // 받는 사람
+  phone     String
+  address   String
+  createdAt DateTime    @default(now())
+  user      User        @relation(fields: [userId], references: [id])
+  items     OrderItem[]
+}
+
+// 주문 상품 (주문 시점의 가격/이름 보관)
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  productId Int
+  name      String
+  price     Int
+  quantity  Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+}
