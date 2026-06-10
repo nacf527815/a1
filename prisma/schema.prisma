@@ -27,7 +27,8 @@ model Product {
   id          Int         @id @default(autoincrement())
   name        String
   category    String // 농산물 | 가공식품
-  price       Int // 판매가(원)
+  price       Int // 정상가(원)
+  discountPercent Int     @default(0) // 할인율(%) — 0이면 할인 없음
   unit        String      @default("") // 단위 (예: 5kg, 1박스, 500ml)
   description String      @default("")
   emoji       String      @default("🛒") // 임시 대표 이미지(이모지)

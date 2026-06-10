@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { formatPrice } from "@/lib/format";
 import ProductImage from "@/app/components/ProductImage";
+import PriceTag from "@/app/components/PriceTag";
 
 export default async function ProductDetailPage({
   params,
@@ -48,8 +48,12 @@ export default async function ProductDetailPage({
           </h1>
           <div className="mt-1 text-stone-400">{product.unit}</div>
 
-          <div className="mt-5 text-3xl font-bold text-stone-900">
-            {formatPrice(product.price)}
+          <div className="mt-5">
+            <PriceTag
+              price={product.price}
+              discountPercent={product.discountPercent}
+              size="lg"
+            />
           </div>
 
           <p className="mt-5 leading-relaxed text-stone-600">

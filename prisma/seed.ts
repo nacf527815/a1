@@ -42,7 +42,10 @@ async function main() {
   await prisma.$executeRawUnsafe(
     `DELETE FROM sqlite_sequence WHERE name = 'Product'`
   );
-  await prisma.product.createMany({ data: products });
+  // 모든 샘플 상품에 20% 할인 적용 (나중에 상품별로 조절 가능)
+  await prisma.product.createMany({
+    data: products.map((p) => ({ ...p, discountPercent: 20 })),
+  });
 
   const count = await prisma.product.count();
   const farm = await prisma.product.count({ where: { category: "농산물" } });

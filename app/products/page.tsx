@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { formatPrice } from "@/lib/format";
 import ProductImage from "@/app/components/ProductImage";
+import PriceTag from "@/app/components/PriceTag";
 
 const CATEGORIES = ["전체", "농산물", "가공식품"];
 
@@ -69,8 +69,12 @@ export default async function ProductsPage({
                 {p.name}
               </div>
               <div className="text-xs text-stone-400">{p.unit}</div>
-              <div className="mt-1.5 font-bold text-stone-900">
-                {formatPrice(p.price)}
+              <div className="mt-1.5">
+                <PriceTag
+                  price={p.price}
+                  discountPercent={p.discountPercent}
+                  size="sm"
+                />
               </div>
             </div>
           </Link>
