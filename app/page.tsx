@@ -1,13 +1,55 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
 import OrchardBackground from "./components/OrchardBackground";
 
 export default function Home() {
+  const [bg, setBg] = useState<"photo" | "drawing">("drawing");
+
   return (
     <main className="flex flex-1 flex-col">
-      {/* 히어로 영역 (과수원 그림 배경) */}
+      {/* 히어로 영역 */}
       <section className="relative flex min-h-[78vh] flex-col items-center justify-center overflow-hidden px-6 py-20 text-center">
-        <OrchardBackground />
-        {/* 글자가 또렷하도록 아주 살짝 덮는 막 */}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/10 via-transparent to-black/15" />
+        {/* 배경: 사진 또는 그림 */}
+        {bg === "photo" ? (
+          <Image
+            src="/hero.png"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="-z-20 object-cover"
+          />
+        ) : (
+          <OrchardBackground />
+        )}
+        {/* 글자가 또렷하도록 살짝 덮는 막 */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/15 via-transparent to-black/20" />
+
+        {/* 배경 비교 전환 버튼 */}
+        <div className="absolute right-4 top-4 z-10 flex rounded-full bg-white/85 p-1 text-sm font-semibold shadow-md ring-1 ring-white/70 backdrop-blur">
+          <button
+            onClick={() => setBg("drawing")}
+            className={`rounded-full px-4 py-1.5 transition ${
+              bg === "drawing"
+                ? "bg-brand text-white"
+                : "text-stone-600 hover:text-brand-dark"
+            }`}
+          >
+            🎨 그림
+          </button>
+          <button
+            onClick={() => setBg("photo")}
+            className={`rounded-full px-4 py-1.5 transition ${
+              bg === "photo"
+                ? "bg-brand text-white"
+                : "text-stone-600 hover:text-brand-dark"
+            }`}
+          >
+            📷 사진
+          </button>
+        </div>
 
         {/* 글자 가독성을 위한 깔끔한 반투명 패널 */}
         <div className="rounded-3xl bg-white/80 px-8 py-10 shadow-lg ring-1 ring-white/70 backdrop-blur-md sm:px-12">
@@ -64,7 +106,7 @@ export default function Home() {
         </div>
 
         <p className="mt-14 text-center text-sm text-stone-400">
-          🌱 현재 쇼핑몰을 만들어가는 중입니다 · 1단계 완료
+          🌱 오른쪽 위 버튼으로 그림 ↔ 사진 배경을 비교할 수 있어요
         </p>
       </section>
     </main>
