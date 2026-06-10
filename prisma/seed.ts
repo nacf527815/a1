@@ -1,4 +1,5 @@
 import "dotenv/config";
+import bcrypt from "bcryptjs";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../app/generated/prisma/client";
 
@@ -45,6 +46,18 @@ async function main() {
   // 모든 샘플 상품에 20% 할인 적용 (나중에 상품별로 조절 가능)
   await prisma.product.createMany({
     data: products.map((p) => ({ ...p, discountPercent: 20 })),
+  });
+
+  // 관리자 계정 (없으면 생성, 있으면 그대로 둠)
+  await prisma.user.upsert({
+    where: { email: "admin@gunsan.com" },
+    update: {},
+    create: {
+      email: "admin@gunsan.com",
+      name: "관리자",
+      password: await bcrypt.hash("admin123", 10),
+      role: "ADMIN",
+    },
   });
 
   const count = await prisma.product.count();
