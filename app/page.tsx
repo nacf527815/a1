@@ -1,27 +1,43 @@
 function HeroBackground() {
   // 밭이랑(농작물 고랑)이 지평선으로 모이는 원근 줄무늬 생성
-  const VP = { x: 720, y: 425 }; // 소실점
-  const horizonY = 440;
+  const VP = { x: 720, y: 420 }; // 소실점
+  const horizonY = 436;
   const bottomY = 760;
   const left = -400;
   const right = 1840;
-  const n = 18;
+  const n = 20;
   const t = (horizonY - VP.y) / (bottomY - VP.y);
 
   const xAt = (bottomX: number) => VP.x + t * (bottomX - VP.x);
-  const fieldGreens = ["#7cbf4e", "#6aad3c"];
+  const fieldGreens = ["#5aa235", "#4a8c2b"]; // 진하고 생기 있는 초록
 
   const stripes = [];
   for (let i = 0; i < n; i++) {
     const bx0 = left + ((right - left) * i) / n;
     const bx1 = left + ((right - left) * (i + 1)) / n;
-    const tx0 = xAt(bx0);
-    const tx1 = xAt(bx1);
     stripes.push(
       <path
         key={i}
-        d={`M${tx0},${horizonY} L${tx1},${horizonY} L${bx1},${bottomY} L${bx0},${bottomY} Z`}
+        d={`M${xAt(bx0)},${horizonY} L${xAt(bx1)},${horizonY} L${bx1},${bottomY} L${bx0},${bottomY} Z`}
         fill={fieldGreens[i % 2]}
+      />
+    );
+  }
+
+  // 가로 밭고랑 결 (원근: 가까울수록 간격이 넓어짐)
+  const furrows = [];
+  for (let k = 1; k <= 7; k++) {
+    const y = horizonY + (bottomY - horizonY) * Math.pow(k / 8, 1.8);
+    furrows.push(
+      <line
+        key={`f${k}`}
+        x1="0"
+        y1={y}
+        x2="1440"
+        y2={y}
+        stroke="#356b1f"
+        strokeOpacity="0.22"
+        strokeWidth={1 + k * 0.6}
       />
     );
   }
@@ -35,55 +51,57 @@ function HeroBackground() {
     >
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#d6ebf7" />
-          <stop offset="60%" stopColor="#eaf5ef" />
-          <stop offset="100%" stopColor="#f2f8ea" />
+          <stop offset="0%" stopColor="#8fc0e6" />
+          <stop offset="55%" stopColor="#bfdcd6" />
+          <stop offset="100%" stopColor="#d9ebc4" />
         </linearGradient>
         <radialGradient id="sun" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fef9e0" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#fef9e0" stopOpacity="0" />
+          <stop offset="0%" stopColor="#fff2cc" stopOpacity="1" />
+          <stop offset="100%" stopColor="#fff2cc" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="fieldShade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#5a9a32" stopOpacity="0.35" />
-          <stop offset="35%" stopColor="#5a9a32" stopOpacity="0" />
+          <stop offset="0%" stopColor="#2f6b1c" stopOpacity="0.45" />
+          <stop offset="40%" stopColor="#2f6b1c" stopOpacity="0" />
         </linearGradient>
       </defs>
 
       {/* 하늘 */}
       <rect width="1440" height="760" fill="url(#sky)" />
 
-      {/* 부드러운 아침 햇살 */}
-      <circle cx="1120" cy="150" r="200" fill="url(#sun)" />
-      <circle cx="1120" cy="150" r="54" fill="#fde9a8" />
+      {/* 따뜻한 아침 햇살 (로고 색감과 어울림) */}
+      <circle cx="1130" cy="150" r="230" fill="url(#sun)" />
+      <circle cx="1130" cy="150" r="58" fill="#ffd571" />
 
-      {/* 멀리 보이는 잔잔한 언덕 (깊이감·차분함) */}
+      {/* 멀리 보이는 잔잔한 언덕 (깊이감) */}
       <path
-        d="M0,430 C 280,392 560,418 760,406 C 1000,392 1240,420 1440,402 L1440,470 L0,470 Z"
-        fill="#bcdcc6"
+        d="M0,424 C 280,384 560,412 760,400 C 1000,386 1240,414 1440,396 L1440,470 L0,470 Z"
+        fill="#7fb693"
       />
       <path
-        d="M0,448 C 320,418 600,442 880,430 C 1120,420 1320,442 1440,432 L1440,470 L0,470 Z"
-        fill="#a7d0b3"
+        d="M0,444 C 320,412 600,438 880,426 C 1120,414 1320,438 1440,428 L1440,470 L0,470 Z"
+        fill="#5f9d72"
       />
 
       {/* 잘 정돈된 밭이랑 (원근) */}
       {stripes}
-      {/* 밭 위쪽에 옅은 음영으로 자연스러운 깊이 */}
-      <rect x="0" y={horizonY} width="1440" height="120" fill="url(#fieldShade)" />
+      {/* 가로 밭고랑 결 */}
+      {furrows}
+      {/* 밭 위쪽 음영으로 깊이감 */}
+      <rect x="0" y={horizonY} width="1440" height="130" fill="url(#fieldShade)" />
 
       {/* 지평선의 나무 울타리(소실점 가림 + 농장 느낌) */}
-      <g fill="#4f9d4a">
-        <ellipse cx="600" cy="438" rx="34" ry="14" />
-        <ellipse cx="660" cy="436" rx="30" ry="13" />
-        <ellipse cx="720" cy="437" rx="40" ry="15" />
-        <ellipse cx="785" cy="436" rx="32" ry="13" />
-        <ellipse cx="845" cy="438" rx="30" ry="13" />
+      <g fill="#347a2f">
+        <ellipse cx="600" cy="434" rx="36" ry="15" />
+        <ellipse cx="662" cy="432" rx="32" ry="14" />
+        <ellipse cx="722" cy="433" rx="42" ry="16" />
+        <ellipse cx="788" cy="432" rx="34" ry="14" />
+        <ellipse cx="848" cy="434" rx="32" ry="14" />
       </g>
-      <g fill="#3f8a3b">
-        <rect x="556" y="424" width="7" height="18" />
-        <circle cx="559" cy="420" r="15" />
-        <rect x="884" y="424" width="7" height="18" />
-        <circle cx="887" cy="420" r="15" />
+      <g fill="#2c6a28">
+        <rect x="554" y="418" width="8" height="20" />
+        <circle cx="558" cy="414" r="17" />
+        <rect x="886" y="418" width="8" height="20" />
+        <circle cx="890" cy="414" r="17" />
       </g>
     </svg>
   );
@@ -97,7 +115,7 @@ export default function Home() {
         <HeroBackground />
 
         {/* 글자 가독성을 위한 깔끔한 반투명 패널 */}
-        <div className="rounded-3xl bg-white/65 px-8 py-10 shadow-sm ring-1 ring-white/60 backdrop-blur-md sm:px-12">
+        <div className="rounded-3xl bg-white/75 px-8 py-10 shadow-md ring-1 ring-white/70 backdrop-blur-md sm:px-12">
           <span className="mb-4 inline-block rounded-full bg-brand/10 px-4 py-1.5 text-sm font-semibold text-brand-dark">
             군산원예농협 직거래 쇼핑몰
           </span>
