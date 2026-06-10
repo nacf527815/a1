@@ -50,3 +50,7 @@ dev-server.log
 dev.db
 dev.db-journal
 /app/generated/prisma
+
+# 로그
+npm-install.log
+*.log
