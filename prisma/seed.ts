@@ -32,11 +32,16 @@ const products = [
   { name: "수제 한과세트", category: "가공식품", price: 23000, unit: "1세트", emoji: "🍪", description: "명절 선물로 좋은 전통 한과 모둠." },
   { name: "자연산 꿀", category: "가공식품", price: 38000, unit: "1.2kg", emoji: "🍯", description: "진하고 향이 좋은 국내산 자연꿀." },
   { name: "유기농 현미", category: "가공식품", price: 27000, unit: "4kg", emoji: "🌾", description: "건강을 생각한 유기농 현미." },
+  { name: "군산짬뽕라면", category: "가공식품", price: 9800, unit: "5개입", emoji: "🍜", description: "군산의 맛을 담은 얼큰하고 푸짐한 짬뽕라면." },
 ];
 
 async function main() {
   // 기존 상품 비우고 다시 채우기 (샘플 재실행 안전)
   await prisma.product.deleteMany();
+  // 번호(id) 카운터를 초기화해 재실행해도 항상 1번부터 시작
+  await prisma.$executeRawUnsafe(
+    `DELETE FROM sqlite_sequence WHERE name = 'Product'`
+  );
   await prisma.product.createMany({ data: products });
 
   const count = await prisma.product.count();
