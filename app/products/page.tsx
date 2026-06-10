@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
+import ProductImage from "@/app/components/ProductImage";
 
 const CATEGORIES = ["전체", "농산물", "가공식품"];
 
@@ -52,8 +53,13 @@ export default async function ProductsPage({
             href={`/products/${p.id}`}
             className="group overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           >
-            <div className="flex aspect-square items-center justify-center bg-gradient-to-b from-lime-50 to-emerald-50 text-6xl">
-              {p.emoji}
+            <div className="aspect-square overflow-hidden">
+              <ProductImage
+                id={p.id}
+                emoji={p.emoji}
+                name={p.name}
+                emojiClassName="text-6xl"
+              />
             </div>
             <div className="p-3">
               <span className="text-[11px] font-medium text-brand">

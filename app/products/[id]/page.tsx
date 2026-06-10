@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
+import ProductImage from "@/app/components/ProductImage";
 
 export default async function ProductDetailPage({
   params,
@@ -27,9 +28,14 @@ export default async function ProductDetailPage({
       </Link>
 
       <div className="mt-4 grid gap-8 sm:grid-cols-2">
-        {/* 대표 이미지 (임시 이모지) */}
-        <div className="flex aspect-square items-center justify-center rounded-2xl border border-stone-200 bg-gradient-to-b from-lime-50 to-emerald-50 text-[120px]">
-          {product.emoji}
+        {/* 대표 이미지 (사진 없으면 이모지) */}
+        <div className="aspect-square overflow-hidden rounded-2xl border border-stone-200">
+          <ProductImage
+            id={product.id}
+            emoji={product.emoji}
+            name={product.name}
+            emojiClassName="text-[120px]"
+          />
         </div>
 
         {/* 상품 정보 */}
